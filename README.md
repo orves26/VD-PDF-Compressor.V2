@@ -1,0 +1,1 @@
+This tool compresses PDF and images, is set to run locally in the users computing without leaving to external sites, restriction policies were added to ensure no docs are uploaded to keep all data secured in the users PC
