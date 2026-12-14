@@ -728,21 +728,21 @@
             />
           </div>
           <div class="f" data-t="ocr">
-            <label for="ocrlang">Language in the document</label>
+            <label for="ocrlang">Language in the image</label>
             <select id="ocrlang">
               <option value="eng+spa" selected>English and Spanish</option>
               <option value="eng">English</option>
               <option value="spa">Spanish</option>
             </select>
             <small class="spec"
-              >If the whole document is in one language, choose it for better
+              >If the image is in one single language, choose it for better
               accuracy.</small
             >
           </div>
           <div class="f" data-t="ocr">
             <label for="ocrlayout">Type of image</label>
             <select id="ocrlayout">
-              <option value="doc" selected>Document, letter or form</option>
+              <option value="doc" selected>Scanned document, letter or form</option>
               <option value="list">Screenshot, chat or list</option>
             </select>
             <small class="spec"
@@ -21365,8 +21365,8 @@
                 `${words} word${words === 1 ? "" : "s"}`,
               ];
               if (conf !== null)
-                bits.push(`${conf}% confidence`, OCR_LANG_NAMES[langs]);
-              if (pages.some((p) => p.k)) bits.push("small text enlarged");
+                bits.push(`${conf}% accuracy`, OCR_LANG_NAMES[langs]);
+              if (pages.some((p) => p.k)) bits.push("small text enlarged - special characters would not convert accurately");
               if (viaText)
                 bits.push(
                   viaText === pages.length
@@ -21380,8 +21380,8 @@
               else if (conf !== null && conf < 75)
                 tag(
                   layout === "doc"
-                    ? "Low confidence. Check the text carefully. For a screenshot or list, try the “Screenshot, chat or list” type."
-                    : "Low confidence. Check the text carefully against the original.",
+                    ? "Check the text carefully. For a screenshot or list, try the “Screenshot, chat or list” type."
+                    : "Check the text carefully against the original.",
                   "warn",
                 );
               const ta = document.createElement("textarea");
