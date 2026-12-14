@@ -1,0 +1,22 @@
+# Never upload real documents. This file only protects you when you use git or
+# GitHub Desktop. The GitHub website upload page ignores it, so check the file
+# list yourself before you commit.
+*.pdf
+*.heic
+*.heif
+*.png
+*.gif
+*.tif
+*.tiff
+*.bmp
+*.webp
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.txt
+*.zip
+*.jpg
+*.jpeg
+# The logo is the one image that belongs in the site.
+!VD_Logo.jpg

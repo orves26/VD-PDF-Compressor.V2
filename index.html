@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src data: blob:; connect-src blob: data:"
+      content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'self' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src data: blob:; connect-src 'self' blob: data:"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>VD's PDF & Image Compressor</title>
@@ -95,7 +95,6 @@
         color: #fff;
         padding: 10px 118px 10px;
         position: relative;
-        
       }
       .hero::after {
         content: "";
@@ -116,7 +115,6 @@
         margin: 0;
         text-align: left;
         max-height: 200px;
-    
       }
       .hero h1 {
         font-size: 1.75rem;
@@ -552,26 +550,98 @@
           var(--c3) 0 33.3%,
           var(--c2) 33.3% 66.6%,
           var(--c1) 66.6%
-        )
+        );
+      }
+      /* ---- Image to text tab ---- */
+      :root {
+        --c4: #f2b01e;
+        --c4i: #2b1d00;
+        --b4: #fff2cf;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --c4: #ffd166;
+          --c4i: #2b1d00;
+          --b4: #3a3016;
+        }
+      }
+      body[data-tab="ocr"] {
+        --t: var(--c4);
+        --ti: var(--c4i);
+        --tb: var(--b4);
+      }
+      .tabs button[data-tab="ocr"] {
+        --c: var(--c4);
+        --ci: var(--c4i);
+      }
+      .row.ocr {
+        flex-wrap: wrap;
+      }
+      .row.ocr .nm {
+        flex: 1 1 240px;
+      }
+      .ocrtext {
+        flex: 1 0 100%;
+        min-height: 9rem;
+        resize: vertical;
+        font:
+          14px/1.45 ui-monospace,
+          Consolas,
+          "Courier New",
+          monospace;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .ocrnote {
+        flex-basis: 100%;
+        margin: 0;
+        color: var(--mut);
+        font-size: 0.85rem;
       }
     </style>
   </head>
   <body data-tab="pdf">
     <header class="hero">
-       <div class="header-logo" style="display: flex; align-items: center; gap: 20px; padding: 24px 40px;"><img src="VD_Logo.jpg" alt="Logo" style="width: 180px; height: 170px; flex-shrink: 0; object-fit: cover; object-position: center 20%; background: white; padding: 4px; border-radius: 2px;">
+      <div
+        class="header-logo"
+        style="
+          display: flex;
+          align-items: center;
+          gap: 20px;
+          padding: 24px 40px;
+        "
+      >
+        <img
+          src="VD_Logo.jpg"
+          alt="Logo"
+          style="
+            width: 180px;
+            height: 170px;
+            flex-shrink: 0;
+            object-fit: cover;
+            object-position: center 20%;
+            background: white;
+            padding: 4px;
+            border-radius: 2px;
+          "
+        />
 
-      <div class="in">
-        <h1><b>Victory Disability</b></h1>
-        <h2><em>PDF and Image Compressing Toolkit</em></h2>
+        <div class="in">
+          <h1><b>Victory Disability</b></h1>
+          <h2><em>PDF and Image Compressing Toolkit</em></h2>
 
-        <p>
-          Turn images into a PDF, or shrink images and PDFs so they fit through
-          email and fax.
-        </p>
-        <p class="priv">
-          Everything runs on this computer. Your files are never uploaded.
-        </p></div></div>
-      
+          <p>
+            Turn images into a PDF, or shrink images and PDFs so they fit
+            through email and fax.
+          </p>
+          <p class="priv">
+            Everything runs on this computer. Your files are never uploaded.
+          </p>
+        </div>
+      </div>
     </header>
     <main>
       <div class="tabs" role="tablist">
@@ -583,6 +653,9 @@
         </button>
         <button role="tab" data-tab="topdf" aria-selected="false">
           Images to PDF
+        </button>
+        <button role="tab" data-tab="ocr" aria-selected="false">
+          Image to text
         </button>
       </div>
       <section class="card">
@@ -654,6 +727,33 @@
               placeholder="Optional, for example 1"
             />
           </div>
+          <div class="f" data-t="ocr">
+            <label for="ocrlang">Language in the document</label>
+            <select id="ocrlang">
+              <option value="eng+spa" selected>English and Spanish</option>
+              <option value="eng">English</option>
+              <option value="spa">Spanish</option>
+            </select>
+            <small class="spec"
+              >If the whole document is in one language, choose it for better
+              accuracy.</small
+            >
+          </div>
+          <div class="f" data-t="ocr">
+            <label for="ocrlayout">Type of image</label>
+            <select id="ocrlayout">
+              <option value="doc" selected>Document, letter or form</option>
+              <option value="list">Screenshot, chat or list</option>
+            </select>
+            <small class="spec"
+              >For screenshots and lists, choose the second option. It keeps
+              each row on one line.</small
+            >
+          </div>
+          <label class="chk" data-t="ocr"
+            ><input type="checkbox" id="ocrimg" /> Read PDF pages as images even
+            if they already contain text</label
+          >
         </div>
         <div class="bar">
           <button id="go" class="pri"></button
@@ -666,7 +766,10 @@
         <ul id="out" class="list" style="margin-top: 0"></ul>
         <div class="bar" id="zb"></div>
       </section>
-      <p>This tool was created for exclusive use of Victory Disability and its associates</p>
+      <p>
+        This tool was created for exclusive use of Victory Disability and its
+        associates
+      </p>
     </main>
     <div
       class="pv"
@@ -693,11 +796,9 @@
         <div class="pvbody" id="pvbody"></div>
       </div>
     </div>
-    
+
     <footer>
-      <div class="footer-p">
-               
-      </div>
+      <div class="footer-p"></div>
     </footer>
     <script>
       /**
@@ -20168,8 +20269,16 @@
             go: "Compress PDFs",
             ok: isPdf,
           },
+          ocr: {
+            drop: [
+              "Drop images or PDFs here",
+              "or click to choose photos, scans or scanned PDFs",
+            ],
+            go: "Extract text",
+            ok: (f) => isImg(f) || isPdf(f),
+          },
         };
-        const items = { topdf: [], img: [], pdf: [] };
+        const items = { topdf: [], img: [], pdf: [], ocr: [] };
         let tab = "topdf",
           busy = false,
           uid = 0,
@@ -20208,12 +20317,17 @@
           $("#dt").textContent = TABS[t].drop[0];
           $("#ds").textContent = TABS[t].drop[1];
           $("#file").accept =
-            t === "pdf" ? "application/pdf,.pdf" : "image/*,.heic,.heif";
+            t === "pdf"
+              ? "application/pdf,.pdf"
+              : t === "ocr"
+                ? "image/*,.heic,.heif,application/pdf,.pdf"
+                : "image/*,.heic,.heif";
           $("#go").textContent = TABS[t].go;
           $("#msg").textContent = "";
           clearOut();
           renderList();
           syncUI();
+          ocrUI();
         }
         function clearOut() {
           $("#out").innerHTML = "";
@@ -20230,7 +20344,7 @@
             li.innerHTML =
               (it.thumb
                 ? `<img class="th" src="${it.thumb}" alt="">`
-                : `<span class="th pdf">${tab === "pdf" ? "PDF" : "HEIC"}</span>`) +
+                : `<span class="th pdf">${tab === "pdf" || isPdf(it.file) ? "PDF" : "HEIC"}</span>`) +
               `<div class="nm"><b></b><small>${fmt(it.file.size)}</small></div><div class="acts"></div>`;
             li.querySelector("b").textContent = it.file.name;
             const ac = li.querySelector(".acts");
@@ -20270,11 +20384,14 @@
             items[tab].push({
               id: ++uid,
               file: f,
-              thumb: tab === "pdf" || isHeic(f) ? null : URL.createObjectURL(f),
+              thumb:
+                tab === "pdf" || isHeic(f) || isPdf(f)
+                  ? null
+                  : URL.createObjectURL(f),
             });
           }
           $("#msg").textContent = skip
-            ? `${skip} file${skip > 1 ? "s were" : " was"} skipped because ${tab === "pdf" ? "only PDFs" : "only images"} can be added here.`
+            ? `${skip} file${skip > 1 ? "s were" : " was"} skipped because ${tab === "pdf" ? "only PDFs" : tab === "ocr" ? "only images and PDFs" : "only images"} can be added here.`
             : "";
           renderList();
         }
@@ -20727,6 +20844,7 @@
 
         async function run() {
           if (busy) return;
+          if (tab === "ocr") return runOcr();
           const list = items[tab];
           if (!list.length) {
             $("#msg").textContent = "Add some files first.";
@@ -21071,6 +21189,422 @@
           }
         }
         $("#pvnow").addEventListener("click", previewNow);
+
+        /* ===== Image to text (OCR) =====
+           Runs in the browser. The engine and the English and Spanish language
+           files are loaded from the "ocr" folder next to this page, never from
+           the internet. */
+        const OCR_DIR = "ocr/";
+        const OCR_NEEDS_HOST =
+          "Image to text needs the hosted version of this tool. Open it from its web address instead of from a file on your computer.";
+        const OCR_MISSING =
+          "Couldn’t load the text reading files. Check that the “ocr” folder is uploaded next to index.html.";
+        const OCR_LANG_NAMES = {
+          "eng+spa": "English and Spanish",
+          eng: "English",
+          spa: "Spanish",
+        };
+        const OCR_MAX_SIDE = 3300;
+        let tessLoad = null;
+        function ocrUI() {
+          const o = tab === "ocr";
+          ["#presets", "#pdesc", ".adv", "#pvnow"].forEach((q) => {
+            const e = $(q);
+            if (e) e.hidden = o;
+          });
+          const tf = $("#target").closest(".f");
+          if (tf) tf.hidden = o;
+          if (o && location.protocol === "file:")
+            $("#msg").textContent = OCR_NEEDS_HOST;
+        }
+        function loadTess() {
+          if (window.Tesseract) return Promise.resolve();
+          if (!tessLoad)
+            tessLoad = new Promise((ok, no) => {
+              const sc = document.createElement("script");
+              sc.src = OCR_DIR + "tesseract.min.js";
+              sc.onload = () => ok();
+              sc.onerror = () => {
+                tessLoad = null;
+                no(new Error(OCR_MISSING));
+              };
+              document.head.append(sc);
+            });
+          return tessLoad;
+        }
+        async function makeOcrWorker(langs, psm, logger) {
+          await loadTess();
+          const root = new URL(OCR_DIR, location.href).href;
+          try {
+            const w = await Tesseract.createWorker(langs, 1, {
+              workerPath: root + "worker.min.js",
+              corePath: root + "core",
+              langPath: root + "lang",
+              cacheMethod: "none",
+              workerBlobURL: true,
+              logger,
+            });
+            await w.setParameters({ tessedit_pageseg_mode: String(psm) });
+            return w;
+          } catch (e) {
+            console.warn(e);
+            throw new Error(OCR_MISSING);
+          }
+        }
+        function upscaleCanvas(cv, k) {
+          const o = document.createElement("canvas");
+          o.width = Math.round(cv.width * k);
+          o.height = Math.round(cv.height * k);
+          const x = o.getContext("2d");
+          x.imageSmoothingQuality = "high";
+          x.drawImage(cv, 0, 0, o.width, o.height);
+          return o;
+        }
+        function medianWordHeight(d) {
+          const hs = [];
+          for (const b of d.blocks || [])
+            for (const p of b.paragraphs)
+              for (const l of p.lines)
+                for (const w of l.words)
+                  if (
+                    w.confidence >= 50 &&
+                    w.text.replace(/\W/g, "").length >= 3
+                  )
+                    hs.push(w.bbox.y1 - w.bbox.y0);
+          hs.sort((a, b) => a - b);
+          return hs.length ? hs[hs.length >> 1] : 0;
+        }
+        /* The engine reads best when words are about 30 pixels tall. Screenshots
+           are often far smaller, so measure the text and enlarge it when needed. */
+        async function recognizeSmart(w, cv, onEnlarge, psm) {
+          const opt = { rotateAuto: true },
+            out = { text: true, blocks: true };
+          /* Measure the text with the page-layout mode that reads words one by
+             one (3); the single-block mode (6) merges tiny text into tall
+             garbage boxes and gives a wrong size. */
+          if (psm !== 3) await w.setParameters({ tessedit_pageseg_mode: "3" });
+          const r1 = (await w.recognize(cv, opt, out)).data;
+          const h = medianWordHeight(r1);
+          let k = h
+            ? h < 26
+              ? Math.min(4, 32 / h)
+              : 1
+            : Math.max(cv.width, cv.height) < 1500
+              ? 3
+              : 1;
+          k = Math.min(
+            k,
+            Math.sqrt(12e6 / (cv.width * cv.height)),
+            4500 / Math.max(cv.width, cv.height),
+          );
+          if (psm !== 3)
+            await w.setParameters({ tessedit_pageseg_mode: String(psm) });
+          if (k < 1.25)
+            return psm === 3 ? r1 : (await w.recognize(cv, opt, out)).data;
+          onEnlarge && onEnlarge();
+          const big = upscaleCanvas(cv, k);
+          const r2 = (await w.recognize(big, opt, out)).data;
+          big.width = 0;
+          if (psm === 3 && r2.confidence < r1.confidence) return r1;
+          r2.k = k;
+          return r2;
+        }
+        function pdfText(tc) {
+          let out = "";
+          for (const it of tc.items) out += it.str + (it.hasEOL ? "\n" : "");
+          return out;
+        }
+        const ocrClean = (t) =>
+          t
+            .replace(/\r/g, "")
+            .replace(/[ \t]+\n/g, "\n")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+        const ocrWords = (t) => (t.match(/\S+/g) || []).length;
+        function ocrJoin(pages) {
+          if (pages.length === 1) return ocrClean(pages[0].text);
+          return pages
+            .map((p, i) => `----- Page ${i + 1} -----\n${ocrClean(p.text)}`)
+            .join("\n\n");
+        }
+        function addOcrRow(name) {
+          const li = document.createElement("li");
+          li.className = "row ocr";
+          li.innerHTML = `<div class="nm"><b></b><small>Waiting…</small></div><div class="acts"></div>`;
+          li.querySelector("b").textContent = name;
+          $("#out").append(li);
+          const sm = li.querySelector("small"),
+            ac = li.querySelector(".acts");
+          const tag = (t, c) => {
+            const e = document.createElement("span");
+            e.className = "tag " + c;
+            e.textContent = t;
+            sm.append(" ", e);
+          };
+          return {
+            set: async (t) => {
+              sm.textContent = t;
+              await tick();
+            },
+            fail: (m) => {
+              sm.textContent = m;
+              sm.className = "bad";
+            },
+            done: (file, pages, langs, layout, partial) => {
+              const text = ocrJoin(pages),
+                words = pages.reduce((a, p) => a + ocrWords(p.text), 0),
+                viaOcr = pages.filter((p) => p.how === "ocr"),
+                viaText = pages.length - viaOcr.length,
+                conf = viaOcr.length
+                  ? Math.round(
+                      viaOcr.reduce((a, p) => a + p.conf, 0) / viaOcr.length,
+                    )
+                  : null;
+              const bits = [
+                `${pages.length} page${pages.length > 1 ? "s" : ""}`,
+                `${words} word${words === 1 ? "" : "s"}`,
+              ];
+              if (conf !== null)
+                bits.push(`${conf}% confidence`, OCR_LANG_NAMES[langs]);
+              if (pages.some((p) => p.k)) bits.push("small text enlarged");
+              if (viaText)
+                bits.push(
+                  viaText === pages.length
+                    ? "Used the PDF’s own text"
+                    : `${viaText} page${viaText > 1 ? "s" : ""} used the PDF’s own text`,
+                );
+              sm.textContent = bits.join(" · ");
+              if (partial) tag("Stopped early. This is partial text.", "warn");
+              if (!words)
+                tag("No text found. Try a clearer or larger scan.", "warn");
+              else if (conf !== null && conf < 75)
+                tag(
+                  layout === "doc"
+                    ? "Low confidence. Check the text carefully. For a screenshot or list, try the “Screenshot, chat or list” type."
+                    : "Low confidence. Check the text carefully against the original.",
+                  "warn",
+                );
+              const ta = document.createElement("textarea");
+              ta.className = "ocrtext";
+              ta.value = text;
+              ta.rows = Math.min(16, Math.max(5, text.split("\n").length + 1));
+              ta.spellcheck = false;
+              ta.setAttribute("aria-label", "Extracted text from " + file.name);
+              li.append(ta);
+              const cp = mkbtn("ghost sm", "Copy text", "", async () => {
+                try {
+                  await navigator.clipboard.writeText(ta.value);
+                } catch (e) {
+                  ta.select();
+                  document.execCommand("copy");
+                }
+                cp.textContent = "Copied";
+                setTimeout(() => (cp.textContent = "Copy text"), 1500);
+              });
+              ac.append(
+                cp,
+                mkbtn("dl", "Download .txt", "", () =>
+                  save(
+                    new Blob(["﻿" + ta.value], {
+                      type: "text/plain;charset=utf-8",
+                    }),
+                    base(file.name) + ".txt",
+                  ),
+                ),
+              );
+              return { name: base(file.name) + ".txt", ta };
+            },
+          };
+        }
+        async function runOcr() {
+          if (busy) return;
+          const list = items.ocr;
+          if (!list.length) {
+            $("#msg").textContent = "Add some files first.";
+            return;
+          }
+          if (location.protocol === "file:") {
+            $("#msg").textContent = OCR_NEEDS_HOST;
+            return;
+          }
+          busy = true;
+          const go = $("#go");
+          go.disabled = true;
+          go.textContent = "Working…";
+          $("#msg").textContent = "";
+          clearOut();
+          $("#rh").hidden = false;
+          const langs = $("#ocrlang").value,
+            forceImg = $("#ocrimg").checked,
+            layout = $("#ocrlayout").value;
+          const STOPPED = {};
+          let stopped = false;
+          const stopBtn = mkbtn("ghost", "Stop", "", () => {
+            stopped = true;
+            stopBtn.disabled = true;
+            stopBtn.textContent = "Stopping after this page…";
+          });
+          $("#zb").append(stopBtn);
+          let worker = null,
+            workerP = null,
+            cur = null;
+          const logger = (m) => {
+            if (!cur) return;
+            if (m.status === "recognizing text")
+              cur.row.set(`${cur.label} · ${Math.round(m.progress * 100)}%`);
+            else if (/loading|initializing/.test(m.status))
+              cur.row.set("Loading the text reader…");
+          };
+          const getWorker = () =>
+            workerP ||
+            (workerP = makeOcrWorker(
+              langs,
+              layout === "list" ? 6 : 3,
+              logger,
+            ).then((w) => (worker = w)));
+          const readPage = async (cv, label, row) => {
+            const w = await getWorker();
+            cur = { row, label };
+            await row.set(label);
+            const d = await recognizeSmart(
+              w,
+              cv,
+              () => {
+                cur.label = label + " · enlarging small text";
+              },
+              layout === "list" ? 6 : 3,
+            );
+            cur = null;
+            return d;
+          };
+          const rows = list.map((it) => addOcrRow(it.file.name));
+          const made = [];
+          try {
+            for (let i = 0; i < list.length; i++) {
+              const file = list[i].file,
+                row = rows[i],
+                pages = [];
+              if (stopped) {
+                row.fail("Stopped before this file.");
+                continue;
+              }
+              try {
+                if (isPdf(file)) {
+                  let pdf, done;
+                  try {
+                    ({ pdf, done } = await openPdf(
+                      new Uint8Array(await file.arrayBuffer()),
+                    ));
+                  } catch (e) {
+                    throw new Error(
+                      e && e.name === "PasswordException"
+                        ? "This PDF is password-protected. Remove the password first."
+                        : "Couldn’t read this PDF. It may be damaged.",
+                    );
+                  }
+                  try {
+                    for (let n = 1; n <= pdf.numPages; n++) {
+                      if (stopped) throw STOPPED;
+                      const label = `Page ${n} of ${pdf.numPages}`;
+                      await row.set(label);
+                      const pg = await pdf.getPage(n);
+                      let txt = "";
+                      if (!forceImg) txt = pdfText(await pg.getTextContent());
+                      if (txt.replace(/\s/g, "").length >= 25) {
+                        pages.push({ text: txt, how: "text" });
+                        pg.cleanup();
+                        continue;
+                      }
+                      const v1 = pg.getViewport({ scale: 1 }),
+                        f = Math.min(
+                          300 / 72,
+                          OCR_MAX_SIDE / Math.max(v1.width, v1.height),
+                        ),
+                        cv = canvasFor(v1.width * f, v1.height * f),
+                        x = cv.getContext("2d");
+                      x.fillStyle = "#fff";
+                      x.fillRect(0, 0, cv.width, cv.height);
+                      await pg.render({
+                        canvasContext: x,
+                        viewport: pg.getViewport({
+                          scale: cv.width / v1.width,
+                        }),
+                      }).promise;
+                      pg.cleanup();
+                      const d = await readPage(cv, label, row);
+                      cv.width = 0;
+                      pages.push({
+                        text: d.text,
+                        conf: d.confidence,
+                        how: "ocr",
+                        k: d.k,
+                      });
+                    }
+                  } finally {
+                    pdf.destroy();
+                    done();
+                  }
+                } else {
+                  await row.set("Reading the image…");
+                  const b = await loadBmp(file),
+                    [W, H] = dims(b),
+                    k = Math.min(1, OCR_MAX_SIDE / Math.max(W, H)),
+                    cv = drawBmp(
+                      b,
+                      Math.round(W * k),
+                      Math.round(H * k),
+                      false,
+                    );
+                  b.close && b.close();
+                  const d = await readPage(cv, "Reading the text", row);
+                  cv.width = 0;
+                  pages.push({
+                    text: d.text,
+                    conf: d.confidence,
+                    how: "ocr",
+                    k: d.k,
+                  });
+                }
+                made.push(row.done(file, pages, langs, layout, false));
+              } catch (e) {
+                if (e === STOPPED) {
+                  if (pages.length)
+                    made.push(row.done(file, pages, langs, layout, true));
+                  else row.fail("Stopped.");
+                } else row.fail((e && e.message) || "Something went wrong.");
+              }
+            }
+          } finally {
+            try {
+              worker && worker.terminate();
+            } catch (e) {}
+            stopBtn.remove();
+            if (made.length > 1)
+              $("#zb").append(
+                mkbtn("ghost", "Download all (.zip)", "", () => {
+                  const seen = {},
+                    files = made.map((r) => {
+                      let n = r.name;
+                      if (seen[n]) n = n.replace(/\.txt$/, ` (${seen[n]}).txt`);
+                      seen[r.name] = (seen[r.name] || 1) + 1;
+                      return {
+                        name: n,
+                        data: new TextEncoder().encode("﻿" + r.ta.value),
+                      };
+                    });
+                  save(makeZip(files), "extracted-text.zip");
+                }),
+              );
+            const note = document.createElement("small");
+            note.className = "ocrnote";
+            note.textContent =
+              "Text reading can misread numbers and names. Check the text against the original before using it. Downloaded .txt files stay in your Downloads folder until you delete them.";
+            $("#zb").append(note);
+            busy = false;
+            go.disabled = false;
+            go.textContent = TABS.ocr.go;
+          }
+        }
 
         $$(".tabs button").forEach((b) =>
           b.addEventListener("click", () => !busy && setTab(b.dataset.tab)),
