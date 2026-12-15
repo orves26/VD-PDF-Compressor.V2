@@ -84,11 +84,16 @@
           -apple-system,
           Roboto,
           sans-serif;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
       }
       main {
         max-width: 760px;
         margin: 0 auto;
         padding: 0 18px 60px;
+        flex: 1;
       }
       .hero {
         background: var(--hero);
@@ -317,7 +322,7 @@
       .opts {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 14px;
+        gap: 20px;
       }
       .f {
         display: flex;
@@ -543,14 +548,31 @@
       }
       .footer-p {
         text-align: center;
-        padding: 10px;
-        height: 10px;
+        padding: 0.8rem;
+        /* height: 10px;         */
         background: linear-gradient(
           90deg,
           var(--c3) 0 33.3%,
           var(--c2) 33.3% 66.6%,
           var(--c1) 66.6%
         );
+      }
+      footer{
+        width: 100%;
+        margin-top: auto;
+      }
+
+      .disc-break-line{
+        border: 0;
+        height: 2px;
+        background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+        margin: 20px 0;
+      }
+      .disclaimer {
+        text-align: center;
+        font-size: 1rem;
+        color: var(--mut);
+        margin-top: 40px;
       }
       /* ---- Image to text tab ---- */
       :root {
@@ -742,13 +764,12 @@
           <div class="f" data-t="ocr">
             <label for="ocrlayout">Type of image</label>
             <select id="ocrlayout">
-              <option value="doc" selected>Scanned document, letter or form</option>
-              <option value="list">Screenshot, chat or list</option>
+              <option value="list" selected>For pics/screenshot of chats or lists</option>
+              <option value="doc" >Scanned document, letter or form</option>
             </select>
             <small class="spec"
-              >For screenshots and lists, choose the second option. It keeps
-              each row on one line.</small
-            >
+              >For scanned documents and lists, choose the second option.</small>
+              <!-- <p>It keeps each row on one line</p> -->
           </div>
           <label class="chk" data-t="ocr"
             ><input type="checkbox" id="ocrimg" /> Read PDF pages as images even
@@ -766,10 +787,15 @@
         <ul id="out" class="list" style="margin-top: 0"></ul>
         <div class="bar" id="zb"></div>
       </section>
+     <hr class="disc-break-line">
+      <div class="disclaimer">
       <p>
-        This tool was created for exclusive use of Victory Disability and its
-        associates
+        <i><b>*This tool was created for exclusive use of Victory Disability and its
+        associates.</b></i>
       </p>
+     
+      <p><i>Developed by: Orlando Velasquez</i></p>
+      </div>
     </main>
     <div
       class="pv"
@@ -20271,7 +20297,7 @@
           },
           ocr: {
             drop: [
-              "Drop images or PDFs here",
+              "Drop images here",
               "or click to choose photos, scans or scanned PDFs",
             ],
             go: "Extract text",
@@ -21365,8 +21391,8 @@
                 `${words} word${words === 1 ? "" : "s"}`,
               ];
               if (conf !== null)
-                bits.push(`${conf}% accuracy`, OCR_LANG_NAMES[langs]);
-              if (pages.some((p) => p.k)) bits.push("small text enlarged - special characters would not convert accurately");
+                bits.push(`${conf}% confidence`, OCR_LANG_NAMES[langs]);
+              if (pages.some((p) => p.k)) bits.push("small text enlarged - special characters may not convert accurately");
               if (viaText)
                 bits.push(
                   viaText === pages.length
@@ -21535,7 +21561,7 @@
                       cv.width = 0;
                       pages.push({
                         text: d.text,
-                        conf: d.accuracy,
+                        conf: d.confidence,
                         how: "ocr",
                         k: d.k,
                       });
